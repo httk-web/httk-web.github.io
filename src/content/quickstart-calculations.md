@@ -18,7 +18,7 @@ writes a report, and collects everything into a database:
    with figures.
 3. `httk collect` stores structures, results, files and the runs that produced
    them in an SQLite database.
-4. `httk serve optimade` serves that database as an OPTIMADE API.
+4. `httk serve --no-site` serves that database as an OPTIMADE API.
 
 The outputs shown below come from a real run on diamond. On a cluster with one
 32-core node per VASP calculation, the whole characterization took about 50
@@ -42,7 +42,7 @@ pip install ./workflows-vasp-atomate2
 
 This walkthrough needs features newer than the released *httk₂* packages: the
 atomate2 workflows need *httk-workflow* after 2.1.1, and so does
-`httk collect --job`; *httk-serve*'s `--data-path` option and the serving of
+`httk collect --job`; *httk-serve*'s `--data-url` option and the serving of
 file descriptions and checksums are also new. pip does not check this: with
 the released packages, the installation succeeds but the jobs fail when they
 run. Until the next release, install matching development checkouts of the
@@ -57,8 +57,7 @@ workspace how to start VASP, and where the POTCARs are:
 mkdir diamond && cd diamond
 httk project init --name diamond-characterization .
 httk workspace init --name diamond workspace
-httk workspace settings set --key vasp.command --value vasp_std diamond
-httk workspace settings set --key pymatgen.psp_dir --value /path/to/potcars diamond
+httk workspace set -w diamond vasp.command=vasp_std pymatgen.psp_dir=/path/to/potcars
 ```
 
 `vasp.command` names only the program. The parallel start (`mpirun`, `srun`)
@@ -91,10 +90,10 @@ Submit one job of the `atomate2.full-characterization` workflow, and run the
 workspace until nothing is left to do:
 
 ```bash
-httk job new --install --workflow atomate2.full-characterization \
+httk job new atomate2.full-characterization --install \
     --input structure=diamond.POSCAR --tag diamond \
     --parameter 'child_parameters={"phonons": {"min_length": 10}}'
-httk workflow run
+httk run
 ```
 
 `--install` installs the workflow into the workspace and pins it to its git
@@ -119,7 +118,7 @@ httk job list
 When the job has succeeded, write its report:
 
 ```bash
-httk workflow postprocess --script latex diamond
+httk postprocess latex diamond
 ```
 
 `diamond` selects the job whose key starts with that tag, as long as only one
@@ -171,11 +170,11 @@ one entry.
 ## Serve the database over OPTIMADE
 
 ```bash
-httk serve optimade serve diamond.sqlite --port 8080 \
-    --data-path https://example.org/diamond-files
+httk serve diamond.sqlite --no-site --port 8080 \
+    --data-url https://example.org/diamond-files
 ```
 
-`--data-path` says where the workspace's files are published: the server
+`--data-url` says where the workspace's files are published: the server
 presents `data/diamond/…` as `https://example.org/diamond-files/diamond/…`.
 Without it, file URLs are served as stored. Any OPTIMADE client can now query
 the API. Below are a few queries with `curl`, with the responses shortened; the
