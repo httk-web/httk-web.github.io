@@ -28,17 +28,20 @@ The first version of *httk* was released in 2014. This site documents *httk₂*,
 
 <h2 id="installation">Installation</h2>
 
-*httk₂* requires Python 3.12 or newer. The `httk2` metapackage installs the complete standard set of *httk₂* modules, each with its recommended default features, in one step:
-
 **Short version**
+
+*httk₂* requires Python 3.12 or newer. The `httk2` metapackage installs the complete standard set of *httk₂* modules, each with its recommended default features:
 
 ```bash
 pip install httk2
 ```
+
 If you are a frequent user of, e.g., the VASP simulation software you can get our support packages included via a so called PIP extra, e.g.:
+
 ```bash
 pip install httk2[vasp]
 ```
+
 Other valid options are: `qe` (Quantum Esspresso), `abinit`, `cp2k`, `gromacs`, `lammps`, `orca`.
 
 Individual modules can also be installed on their own, e.g., `pip install httk-atomistic`; see the [httk2 README](https://github.com/httk/httk2#readme) for the list of modules.
@@ -120,18 +123,43 @@ make install-develop        # adds development tools and util dependencies to yo
 </div>
 </div>
 
+**Agent skill**
+
+One of the easiest ways to get started with, and use, httk₂ is to install our agent skill in one of the AI agent services.
+Download the latest skill file `httk-skill.zip` here:
+
+* [agent-httk-skill releases](https://github.com/httk/httk-core/releases/latest).
+
+And then find where to upload it into your AI agent.
+Some more info about [skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) and in [Claude](https://code.claude.com/docs/en/skills).
+
 ## Quickstart
 
-* A few short general *httk₂* code examples follow in sections below.
+**What do you want to do?**
 
-* Quickstarts covering specific functionalities are available for working with:
+* **preparing calculations:**
 
-    - [Atomic structures (i.e., crystal structures / slabs / molecules)](quickstart-structures.html)
-    - [Vectors](quickstart-vectors.html)
-    - [Databases](quickstart-databases.html)
-    - [The OPTIMADE client](quickstart-optimade.html)
-    - [UI and websites](quickstart-httk-serve.html)
+    - [Manipulate crystal structures, slabs, molecules; load/save, building supercells](quickstart-structures.html)
+    - [Use exact vector representations and arbitrary precision mathematics](quickstart-vectors.html)
+
+* **running calculations:**
+
     - [Running calculations and serving the results over OPTIMADE](quickstart-calculations.html)
+
+* **analyzing results:**
+
+    - [Create a phase diagram](quickstart-analysis.md)
+
+* **storing results:**
+
+    - [UI and websites](quickstart-httk-serve.html)
+    - [Build databases and query data](quickstart-databases.html)
+
+* **provide UI and API access to data:**
+
+    - [Make data available via OPTIMADE](quickstart-optimade.html)
+
+* A few short general *httk₂* code examples also follow in sections below.
 
 ## Usage overview
 
@@ -185,7 +213,7 @@ structure = UnitcellStructure(
 print("Formula:", structure.formula)
 print("Species:", [s.name for s in structure.species])
 print("Number of sites:", len(structure.sites))
-print("Volume:", structure.cell.volume, "=", float(structure.cell.volume))
+print("Volume:", structure.cell.volume)
 
 ```
 Running this generates the output:
@@ -193,7 +221,7 @@ Running this generates the output:
 Formula: ClNa
 Species: ['Na', 'Cl']
 Number of sites: 8
-Volume: (2803221/15625) = 179.406144
+Volume: 179.406144
 
 ```
 See the [structures quickstart](quickstart-structures.html) for saving,
@@ -203,8 +231,9 @@ supercells, and interoperability with ASE and pymatgen.
 
 *httk-store* provides relational storage and querying over SQLite and DuckDB.
 Structures — and your own frozen dataclasses — are stored exactly and can be
-queried back:
+queried back.
 
+As a continuation after running the above example:
 ```python
 from httk.atomistic import StructureEntry, UnitcellStructureRecord
 from httk.store import EntryIdScheme, SqliteStore
@@ -228,13 +257,14 @@ The same query interface reaches remote databases that speak the
 ```python
 from httk.store.optimade import OptimadeStore
 
-with OptimadeStore("https://alexandria.icams.rub.de/pbe") as store:
+with OptimadeStore("https://oqmd.org/optimade/") as store:
     search = store.searcher()
     s = search.variable(store.entry_type("structures"))
     search.add(s.elements.has("Na") & s.elements.has("Cl") & (s.nelements == 2))
     print("Matching structures:", search.count())
 
 ```
+This of course works against other OPTIMADE endpoints, e.g.,: `https://altermagnets.anyterial.se/optimade/amdb/`, `https://alexandria.icams.rub.de/pbe`, `https://optimade.materialsproject.org/`.
 See the [OPTIMADE client quickstart](quickstart-optimade.html).
 
 ## Reporting bugs
@@ -249,15 +279,14 @@ This is presently the preferred citation:
 
 - Armiento R. (2020) Database-Driven High-Throughput Calculations and Machine Learning Models for Materials Design. In: Schütt K., Chmiela S., von Lilienfeld O., Tkatchenko A., Tsuda K., Müller KR. (eds) Machine Learning Meets Quantum Physics. Lecture Notes in Physics, vol 968. Springer, Cham. [https://doi.org/10.1007/978-3-030-40245-7_17](https://doi.org/10.1007/978-3-030-40245-7_17)
 
-Since *httk₂* may call upon many other pieces of software quite transparently, it may not be initially obvious what other software should be cited. However, *httk₂* keeps track of the functionality your program actually used and can print the corresponding citation list on request. Ask for it at the end of your program, or when it produces a report:
-
+Since *httk₂* may call upon many other pieces of software quite transparently, it may not be initially obvious what other references should be cited. However, *httk₂* keeps track of the functionality your program uses during a run, and can print out the corresponding citation list:
 ```python
 import httk.core
 
 print(httk.core.credits)
 ```
 
-The output lists what the running program ought to cite and why, including the *httk₂* reference above and the references registered by the modules and external programs that were used. See the [credits documentation](https://docs.httk.org/httk-core/dev/main/credits.html) for details, including how to register citations for your own modules.
+The output lists what the running program so far has used that ought to be cited and why (including the *httk₂* reference above and the references registered by the modules and external programs that were used). See the [credits documentation](https://docs.httk.org/httk-core/dev/main/credits.html) for details, including how to register citations for your own modules.
 
 **Typography**
 
@@ -265,19 +294,11 @@ When referencing *httk* in digital and printed works, we prefer it to be set in 
 
 <h2 id="contribute">Contribute</h2>
 
-Contributions are very welcome. We are happy to accept issues and pull
-requests to the respective `httk-<module>` repositories in the
-[httk GitHub organization](https://github.com/httk).
+Contributions are welcome as issues and pull requests to the
+respective `httk-<module>` repositories in the [httk GitHub
+organization](https://github.com/httk).
 
-The `httk2` metapackage repository doubles as a development helper
-environment: clone it and use its Makefile targets to check out all module
-repositories and install them into a virtual environment in one step:
-
-```bash
-git clone https://github.com/httk/httk2.git
-
-```
-See [Developing *httk₂*](https://github.com/httk/httk2#developing-httk) in the httk2 README for the details.
+To contribute to the devlopment of *httk₂*, we recommed installing the development version via the `httk2` metapackage repository (see [Installation](#installation)) above.
 
 ## More documentation
 
