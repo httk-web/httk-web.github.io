@@ -1,5 +1,5 @@
 ---
-title: Front page
+title: The High-Throughput Toolkit (httk₂)
 template: front
 base_template: base_default
 ---
@@ -42,13 +42,13 @@ If you are a frequent user of, e.g., the VASP simulation software you can get ou
 pip install httk2[vasp]
 ```
 
-Other valid options are: `qe` (Quantum Esspresso), `abinit`, `cp2k`, `gromacs`, `lammps`, `orca`.
+Other valid options are: `qe` (Quantum Esspresso), `abinit`, `cp2k`, `gromacs`, `lammps`. (Experimental support via GitHub repos also exist for cp2k and ORCAR).
 
 Individual modules can also be installed on their own, e.g., `pip install httk-atomistic`; see the [httk2 README](https://github.com/httk/httk2#readme) for the list of modules.
 
-**Different tools and dev use**
+**Longer version: venvs, different tools, and developers**
 
-We recommend installing into a virtual environment. Pick your preferred tool:
+We recommend using httk₂ with a Python virtual environment. Pick your preferred tool:
 
 <ul class="nav nav-tabs" role="tablist">
 <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#install-venv" role="tab">venv</a></li>
@@ -64,7 +64,7 @@ We recommend installing into a virtual environment. Pick your preferred tool:
 python3 --version             # check that you have Python 3.12 or newer
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install httk2  # include, e.g., VASP support by: `python3 -m pip install httk2[vasp]`
+python3 -m pip install httk2  # for, e.g., VASP support, do: `python3 -m pip install httk2[vasp]`
 ```
 
 </div>
@@ -73,7 +73,7 @@ python3 -m pip install httk2  # include, e.g., VASP support by: `python3 -m pip 
 ```bash
 uv venv --python 3.12 .venv
 source .venv/bin/activate
-uv pip install httk2          # include, e.g., VASP support by: `uv pip install httk2[vasp]`
+uv pip install httk2          # for, e.g., VASP support, do: `uv pip install httk2[vasp]`
 ```
 
 </div>
@@ -82,7 +82,7 @@ uv pip install httk2          # include, e.g., VASP support by: `uv pip install 
 ```bash
 conda create -n httk2 python=3.12 pip
 conda activate httk2
-python -m pip install httk2   # include, e.g., VASP support by: `python3 -m pip install httk2[vasp]`
+python -m pip install httk2   # for, e.g., VASP support, do: `python3 -m pip install httk2[vasp]`
 ```
 
 </div>
@@ -123,17 +123,17 @@ make install-develop        # adds development tools and util dependencies to yo
 </div>
 </div>
 
-**Agent skill**
+<h2 id="skill">Usage help via agent skill</h2>
 
 One of the easiest ways to get started with, and use, httk₂ is to install our agent skill in one of the AI agent services.
-Download the latest skill file `httk-skill.zip` here:
+Download the latest skill file `httk-skill.zip` from the agent-httk-skill release page:
 
 * [agent-httk-skill releases](https://github.com/httk/httk-core/releases/latest).
 
 And then find where to upload it into your AI agent.
 Some more info about [skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) and in [Claude](https://code.claude.com/docs/en/skills).
 
-## Quickstart
+<h2 id="quickstart">Quickstart</h2>
 
 **What do you want to do?**
 
@@ -168,7 +168,9 @@ Some more info about [skills in ChatGPT](https://help.openai.com/en/articles/200
 Figure showing how *httk₂* spans the central features for true database-centric workflows for high-throughput computations and AI/ML along with API access to data.
 Database-centric high-throughput methodology was pioneered by G. Ceder and others in what become the [materials project](https://www.materialsproject.com) See: [[*Commentary: The Materials Project: A materials genome approach to accelerating materials innovation*, A. Jain, G. Hautier, C. J. Moore, S. P. Ong, C. C. Fischer, T. Mueller, K. A. Persson, G. Ceder, Comp. Mat. Sci. 50, 2295 (2011)]](https://doi.org/10.1063/1.4812323).
 
-## A few basic usage examples
+## Very simple usage snippets
+
+For more detailed examples, see [Quickstart](#quickstart)) above.
 
 ### Load a structure file
 
